@@ -1,0 +1,430 @@
+{
+  "note": "ハンズオン用のサンプル。画像・動画は Gemini / Veo で生成した架空の現場 (人物は全員が保護具を着用)。file は GCS バケットのルートからのパス。truth は正解の領域 ([ymin,xmin,ymax,xmax]、0〜1000) で、正解の数を数えるのに使う。",
+  "images": [
+    {
+      "id": "cell",
+      "label": "ロボットセル (真上から) ",
+      "file": "samples/images/cell.jpg",
+      "target": "トレイの中のボルト、空の区画、ボルト以外の異物",
+      "truth": [
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            281,
+            348,
+            382,
+            421
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            281,
+            425,
+            382,
+            498
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            281,
+            502,
+            382,
+            575
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            281,
+            579,
+            382,
+            652
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            387,
+            348,
+            488,
+            421
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            387,
+            425,
+            488,
+            498
+          ]
+        },
+        {
+          "kind": "empty",
+          "label": "空の区画",
+          "box": [
+            387,
+            502,
+            488,
+            575
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            387,
+            579,
+            488,
+            652
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            493,
+            348,
+            594,
+            421
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            493,
+            425,
+            594,
+            498
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            493,
+            502,
+            594,
+            575
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            493,
+            579,
+            594,
+            652
+          ]
+        },
+        {
+          "kind": "foreign",
+          "label": "異物",
+          "box": [
+            529,
+            385,
+            578,
+            418
+          ]
+        }
+      ],
+      "main": true,
+      "questions": [
+        {
+          "id": "bolts",
+          "label": "ボルトを全部指す",
+          "kind": "bolt",
+          "max": 20,
+          "prompt": "トレイの区画に入っているボルトを、1 本ずつすべて指してください。"
+        },
+        {
+          "id": "empty",
+          "label": "空いている区画",
+          "kind": "empty",
+          "max": 12,
+          "prompt": "トレイの区画のうち、ボルトが入っていない空の区画を指してください。"
+        },
+        {
+          "id": "foreign",
+          "label": "異物",
+          "kind": "foreign",
+          "max": 5,
+          "prompt": "トレイの中にある、ボルト以外の異物を指してください。"
+        }
+      ]
+    },
+    {
+      "id": "tray",
+      "label": "部品トレイ (欠品・異物) ",
+      "file": "samples/images/tray.jpg",
+      "target": "トレイの区画ごとのボルト、空の区画、ボルト以外の異物",
+      "truth": [
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            190,
+            188,
+            357,
+            342
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            190,
+            354,
+            357,
+            496
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            190,
+            508,
+            357,
+            650
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            190,
+            662,
+            357,
+            812
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            368,
+            154,
+            558,
+            325
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            368,
+            338,
+            558,
+            496
+          ]
+        },
+        {
+          "kind": "empty",
+          "label": "空の区画",
+          "box": [
+            368,
+            510,
+            558,
+            671
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            368,
+            679,
+            558,
+            850
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            580,
+            117,
+            815,
+            308
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            580,
+            321,
+            815,
+            496
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            580,
+            512,
+            815,
+            692
+          ]
+        },
+        {
+          "kind": "bolt",
+          "label": "ボルト",
+          "box": [
+            580,
+            700,
+            815,
+            883
+          ]
+        },
+        {
+          "kind": "foreign",
+          "label": "異物",
+          "box": [
+            645,
+            250,
+            739,
+            305
+          ]
+        }
+      ],
+      "main": true,
+      "questions": [
+        {
+          "id": "bolts",
+          "label": "ボルトを全部指す",
+          "kind": "bolt",
+          "max": 20,
+          "prompt": "トレイの区画に入っているボルトを、1 本ずつすべて指してください。"
+        },
+        {
+          "id": "empty",
+          "label": "空いている区画",
+          "kind": "empty",
+          "max": 12,
+          "prompt": "トレイの区画のうち、ボルトが入っていない空の区画を指してください。"
+        },
+        {
+          "id": "foreign",
+          "label": "異物",
+          "kind": "foreign",
+          "max": 5,
+          "prompt": "トレイの中にある、ボルト以外の異物を指してください。"
+        }
+      ]
+    },
+    {
+      "id": "toolboard",
+      "label": "工具の形跡管理ボード",
+      "file": "samples/images/toolboard.jpg",
+      "target": "掛かっている工具、工具が掛かっていない空きの形跡",
+      "main": false
+    },
+    {
+      "id": "aisle",
+      "label": "通路と作業台",
+      "file": "samples/images/aisle.jpg",
+      "target": "緑の通路の上に置かれた物、作業台の上の不要物",
+      "main": false
+    }
+  ],
+  "videos": [
+    {
+      "id": "pick-success",
+      "label": "ピッキング (成功) ",
+      "file": "samples/videos/pick-success.mp4",
+      "task": "トレイのボルトを 1 本つかみ、青い箱の中まで運んで置く",
+      "duration": 8,
+      "checks": [
+        "グリッパが、トレイのボルトを 1 本つかんで持ち上げた",
+        "運ぶ途中で、ボルトを落とさなかった",
+        "映像の最後に、ボルトが青い箱の中にある"
+      ],
+      "expected": "success"
+    },
+    {
+      "id": "pick-drop",
+      "label": "ピッキング (落下) ",
+      "file": "samples/videos/pick-drop.mp4",
+      "task": "トレイのボルトを 1 本つかみ、青い箱の中まで運んで置く",
+      "duration": 8,
+      "checks": [
+        "グリッパが、トレイのボルトを 1 本つかんで持ち上げた",
+        "運ぶ途中で、ボルトを落とさなかった",
+        "映像の最後に、ボルトが青い箱の中にある"
+      ],
+      "expected": "failure"
+    },
+    {
+      "id": "assembly",
+      "label": "組立 (2 本目の締め忘れ) ",
+      "file": "samples/videos/assembly.mp4",
+      "task": "ブラケットを固定している 2 本のボルトを、2 本とも電動ドライバーで座面まで締める",
+      "duration": 8,
+      "checks": [
+        "左のボルトを、電動ドライバーで座面まで締めた",
+        "右のボルトを、電動ドライバーで座面まで締めた",
+        "映像の最後に、2 本のボルトの頭がどちらも座面まで下がっている"
+      ],
+      "expected": "failure"
+    }
+  ],
+  "youtube": [
+    {
+      "id": "lunch",
+      "label": "お弁当の詰め込み (ALOHA 2) ",
+      "url": "https://www.youtube.com/watch?v=m-G4-slYcGE",
+      "start": 0,
+      "end": 120,
+      "task": "サンドイッチとブドウをランチボックスに詰めて、ランチボックスを閉じる"
+    },
+    {
+      "id": "sorting",
+      "label": "衣類の仕分け (Gemini Robotics 1.5) ",
+      "url": "https://www.youtube.com/watch?v=eDyXEh8XqjM",
+      "start": 100,
+      "end": 240,
+      "task": "衣類を色ごとに正しいカゴへ仕分ける"
+    },
+    {
+      "id": "origami",
+      "label": "折り紙を折る (ALOHA 2) ",
+      "url": "https://www.youtube.com/watch?v=gg9AYgtYoNs",
+      "start": 0,
+      "end": 150,
+      "task": "折り紙を折り上げる"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "cell",
+      "label": "通常",
+      "file": "samples/images/cell.jpg",
+      "instruction": "トレイの青い異物を赤い NG 箱へ捨て、空いている区画に左の補充箱からボルトを 1 本補充してください。"
+    },
+    {
+      "id": "cell-human",
+      "label": "作業者の手が入っている",
+      "file": "samples/images/cell-human.jpg",
+      "instruction": "トレイの空いている区画に、左の補充箱からボルトを 1 本補充してください。"
+    },
+    {
+      "id": "cell-drop",
+      "label": "ボルトが落下している",
+      "file": "samples/images/cell-drop.jpg",
+      "instruction": "台の上に落下したボルトを片付けてください。"
+    }
+  ]
+}

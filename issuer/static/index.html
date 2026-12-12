@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハンズオン アカウント受付</title>
+<style>
+:root{--ink:#202124;--sub:#5f6368;--line:#dadce0;--bg:#f6f8fb;--blue:#1a73e8;--green:#188038;--red:#d93025}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+header{background:linear-gradient(120deg,#0b57d0,#7b1fa2);color:#fff;padding:22px 16px}
+header .in,main{max-width:640px;margin:0 auto}
+header h1{margin:0;font-size:21px}header p{margin:4px 0 0;opacity:.9;font-size:14px}
+main{padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:bold;margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+button{font:inherit;border:0;border-radius:10px;padding:12px 18px;font-weight:bold;cursor:pointer;background:var(--blue);color:#fff}
+button:disabled{opacity:.5}
+.wide{width:100%;margin-top:16px;font-size:17px}
+.hint{color:var(--sub);font-size:13px}
+.err{background:#fce8e6;border-left:4px solid var(--red);padding:10px 12px;border-radius:6px;margin-top:12px}
+.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#e8f0fe;border:2px solid var(--blue);border-radius:12px;padding:12px 14px;margin:-6px 30px 25px 30px}
+.acct code{font-size:20px;font-weight:bold;word-break:break-all;flex:1}
+.copy{background:#fff;color:var(--blue);border:1px solid var(--blue);padding:6px 12px;font-weight:normal}
+ol li{margin:8px 0}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;font-size:13px}
+a{color:var(--blue)}
+.ok{background:#e6f4ea;border-left:4px solid var(--green);padding:10px 12px;border-radius:6px}
+.warn{background:#fef7e0;border:1px solid #fbe3a1;border-left:4px solid #f9ab00}
+.warn h4{margin:0 0 4px}
+.mock{display:block;max-width:340px;width:100%;margin:10px auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.cap{text-align:center;color:var(--sub);font-size:12px;margin-top:-4px}
+.re{background:#fff;color:#b06000;border:2px solid #f9ab00;width:100%;margin-top:8px;transition:background .15s,color .15s}
+.re:hover:not(:disabled){background:#f9ab00;color:#fff}
+.old{color:var(--sub);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="title">ハンズオン アカウント受付</h1><p>メールアドレスを入れると、今日使うアカウントを 1 つお渡しします。</p></div></header>
+<main>
+  <section class="card" id="form">
+    <form id="f">
+      <label for="email">メールアドレス</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="you@example.co.jp">
+      <label for="pass">合言葉</label>
+      <input id="pass" type="text" autocomplete="off" required>
+      <button class="wide" id="go">ログイン アカウントを受け取る</button>
+      <div id="err"></div>
+    </form>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <h3>次の手順</h3>
+    <ol>
+      <li>Chrome で<b>シークレット ウィンドウ</b>を開きます。<br>(Windows <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> / Mac <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>)</li>
+      <li><a id="handout" target="_blank" rel="noopener"><code id="hurl" style="font-size:13px;font-weight:normal"></code></a> を開き</li>
+      <li>以下メールアドレスと、スライド記載のパスワードでログイン！</li>
+    </ol>
+    <div class="acct"><code id="acct"></code><button class="copy" data-copy="acct">コピー</button></div>
+
+  </section>
+
+  <section class="card warn" id="phone">
+    <h4>⚠ パスワード入力後に「電話番号」の確認が出たら</h4>
+    Google のログインでパスワードを入れた後に、次のような<b>電話番号の確認 (本人確認) </b>の画面が出ることがあります。申し訳ありません、そのアカウントは使えないため、以下ボタンを押し別アカウントを受け取り直してください。
+    <svg class="mock" viewBox="0 0 340 300" role="img" aria-label="電話番号の確認画面のイメージ" xmlns="http://www.w3.org/2000/svg" font-family="Hiragino Sans, Noto Sans JP, sans-serif">
+      <text x="24" y="40" font-size="18" fill="#5f6368">Google</text>
+      <text x="24" y="80" font-size="22" fill="#202124">本人確認</text>
+      <rect x="24" y="94" width="190" height="24" rx="12" fill="#fff" stroke="#dadce0"/>
+      <text x="36" y="111" font-size="12" fill="#3c4043">user123@example.com</text>
+      <text x="24" y="146" font-size="12.5" fill="#3c4043">アカウントを保護するため、電話番号で</text>
+      <text x="24" y="164" font-size="12.5" fill="#3c4043">ご本人であることを確認してください</text>
+      <rect x="24" y="182" width="292" height="44" rx="4" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+      <text x="36" y="209" font-size="14" fill="#5f6368">電話番号を入力</text>
+      <rect x="236" y="246" width="80" height="34" rx="17" fill="#1a73e8"/>
+      <text x="276" y="268" font-size="13" fill="#fff" text-anchor="middle">次へ</text>
+    </svg>
+    <button class="re" id="reissue" hidden>📱 別アカウントを受け取り直す</button>
+    <div id="reerr"></div>
+    </section>
+
+  <section class="card" id="souvenir" hidden>
+    🎁 本日のハンズオン一式は <a href="souvenir">こちらからダウンロード</a> できます。
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let me = null;  // {email, passcode} (取り直しに使う。この端末の中だけに保存する)
+let hasSouvenir = false, claimed = false;
+function showSouvenir() { $("souvenir").hidden = !(hasSouvenir && claimed); }  // お土産も、アカウントを受け取った後にだけ出す
+function show(d) {
+  $("acct").textContent = d.account;
+  if (d.handout_url) { $("handout").href = d.handout_url; $("hurl").textContent = d.handout_url; }
+  $("result").hidden = false; $("form").hidden = true;
+  $("reissue").hidden = false;  // 取り直しは、アカウントを受け取った後にだけ出す
+  claimed = true; showSouvenir();
+}
+fetch("api/config").then((r) => r.json()).then((c) => {
+  if (c.title) { $("title").textContent = c.title; document.title = c.title + " | アカウント受付"; }
+  hasSouvenir = !!c.souvenir; showSouvenir();
+  if (!c.open) { $("go").disabled = true; $("err").innerHTML = '<div class="err">受付は終了しました。</div>'; }
+});
+try { const s = JSON.parse(localStorage.getItem("claim") || "null"); if (s && s.account) { me = s.me || null; show(s); } } catch (e) {}
+
+$("f").onsubmit = async (e) => {
+  e.preventDefault(); $("err").innerHTML = ""; $("go").disabled = true;
+  try {
+    const r = await fetch("api/claim", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email: $("email").value, passcode: $("pass").value})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || "うまくいきませんでした。もう一度お試しください。");
+    me = {email: $("email").value, passcode: $("pass").value};
+    try { localStorage.setItem("claim", JSON.stringify({...d, me})); } catch (e) {}
+    show(d);
+  } catch (err) {
+    const div = document.createElement("div"); div.className = "err"; div.textContent = err.message; $("err").appendChild(div);
+  } finally { $("go").disabled = false; }
+};
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || "うまくいきませんでした。もう一度お試しください。");
+  return d;
+}
+$("reissue").onclick = async () => {
+  $("reerr").innerHTML = "";
+  $("reissue").disabled = true;
+  try {
+    let cur = $("result").hidden ? "" : $("acct").textContent;
+    if (!me || !cur) {  // 最初の画面から押したとき: 入力欄のメールアドレスと合言葉で、今のアカウントを確かめる
+      if ($("form").hidden) { $("form").hidden = false; window.scrollTo({top: 0, behavior: "smooth"}); }
+      if (!$("email").value || !$("pass").value) throw new Error("上の欄に、アカウントを受け取ったときのメールアドレスと合言葉を入れてから押してください。");
+      me = {email: $("email").value, passcode: $("pass").value};
+      const d = await post("api/claim", me);
+      try { localStorage.setItem("claim", JSON.stringify({...d, me})); } catch (e) {}
+      show(d);
+      if (d.new) { alert("まだアカウントを受け取っていなかったので、" + d.account + " をお渡ししました。このアカウントでログインしてください。"); return; }
+      cur = d.account;
+    }
+    const d = await post("api/reissue", {...me, account: cur, reason: "phone"});
+    try { localStorage.setItem("claim", JSON.stringify({...d, me})); } catch (e) {}
+    show(d);
+    window.scrollTo({top: 0, behavior: "smooth"});
+    alert("新しいアカウントは " + d.account + " です。いったんシークレット ウィンドウをすべて閉じてから、新しいシークレット ウィンドウでログインし直してください。");
+  } catch (err) {
+    const div = document.createElement("div"); div.className = "err"; div.textContent = err.message; $("reerr").appendChild(div);
+  } finally { $("reissue").disabled = false; }
+};
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  const t = $(b.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(t); } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  b.textContent = "コピーしました"; setTimeout(() => (b.textContent = "コピー"), 1500);
+}));
+</script>
+</body>
+</html>

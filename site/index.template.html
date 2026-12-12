@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini Robotics ハンズオン手順書 | 見て動かすロボットアシスタント</title>
+<style>
+:root{--ink:#202124;--sub:#5f6368;--line:#dadce0;--bg:#f8f9fa;--blue:#1a73e8;--green:#188038;--amber:#e37400;--red:#d93025;--code:#0f172a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.75}
+header{background:linear-gradient(120deg,#0b57d0 0%,#7b1fa2 100%);color:#fff;padding:28px 20px}
+header .in{max-width:900px;margin:0 auto}
+header h1{margin:0;font-size:24px;line-height:1.4}
+header p{margin:6px 0 0;opacity:.92}
+main{max-width:900px;margin:0 auto;padding:20px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:14px}
+nav.toc a{color:var(--blue);text-decoration:none;margin-right:14px;white-space:nowrap}
+section.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+h2{margin:0 0 6px;font-size:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num{background:var(--blue);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px}
+.time{color:var(--sub);font-size:13px;font-weight:normal}
+h3{font-size:16px;margin:18px 0 6px}
+h4{font-size:14px;margin:14px 0 4px}
+.code{position:relative;margin:10px 0}
+.code pre{margin:0;background:var(--code);color:#e2e8f0;border-radius:10px;padding:14px 16px;padding-right:92px;overflow-x:auto;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code.prompt pre{background:#fff8e1;color:#3c2f00;border:1px solid #f6d365;font-family:inherit;font-size:14px}
+.copy{position:absolute;top:8px;right:8px;border:0;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;background:var(--blue);color:#fff}
+.copy.done{background:var(--green)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 8px;margin-right:6px;vertical-align:middle}
+.tag.cli{background:#e8f0fe;color:var(--blue)}.tag.paste{background:#fef7e0;color:var(--amber)}.tag.web{background:#e6f4ea;color:var(--green)}
+.note{background:#e8f0fe;border-left:4px solid var(--blue);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+.warn{background:#fce8e6;border-left:4px solid var(--red);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+.ok{background:#e6f4ea;border-left:4px solid var(--green);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+.what{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.what div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.what b{display:block;font-size:15px;margin-bottom:4px}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f1f3f4}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:12px 0}
+summary{cursor:pointer;font-weight:bold}
+ol li,ul li{margin:4px 0}
+footer{color:var(--sub);font-size:12px;text-align:center;padding:20px}
+.who{background:#fff;border:2px solid var(--blue);border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:16px}
+.who input{font:inherit;font-size:20px;width:6em;padding:4px 8px;margin-left:6px;border:1px solid var(--line);border-radius:8px}
+.who #proj{display:block;margin-top:6px}
+.gate{background:#fff;border:1px dashed var(--blue);border-radius:12px;padding:16px;color:var(--sub);text-align:center}
+body:not(.ready) main > :not(.who):not(.gate){display:none}
+body.ready .gate{display:none}
+.shot{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.dl{display:inline-block;background:var(--green);color:#fff;border-radius:10px;padding:10px 18px;text-decoration:none;font-weight:bold}
+.tbl{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}.tbl.files td:first-child{white-space:nowrap}.tbl th,.tbl td{border:1px solid #dadce0;padding:6px 8px;text-align:left;vertical-align:top}.tbl th{background:#f1f3f4}
+.hint{color:#5f6368;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>🤖 Gemini Robotics ER 2 で作る「見て動かすロボット アシスタント」</h1>
+</div></header>
+<main>
+
+<div class="who">
+  <label for="user">あなたのアカウント番号: </label><input id="user" inputmode="numeric" placeholder="例: 123" aria-describedby="proj">
+  <span id="proj"></span>
+</div>
+<div class="gate">☝️ 受付で受け取ったアカウントの番号 (例: user123@{{DOMAIN}} なら 123) を入れてください。</div>
+
+<nav class="toc">
+  <a href="#s0">STEP 0 起動</a><a href="#s1">STEP 1 準備</a><a href="#s2">STEP 2 見る</a>
+  <a href="#s3">STEP 3 動かす</a><a href="#s4">STEP 4 試す</a><a href="#adv">上級編</a><a href="#gift">🎁 お土産</a><a href="#trouble">困ったとき</a>
+</nav>
+
+<div class="note">このページは<b>シークレット ウィンドウ</b>で開いてください。</div>
+
+<!-- STEP 0 -->
+<section class="step" id="s0">
+  <h2><span class="num">STEP 0</span>Cloud Shell を開く<span class="time">約 2 分</span></h2>
+  <ol>
+    <li>同じシークレット ウィンドウで <a href="https://shell.cloud.google.com/?show=ide%2Cterminal" target="_blank" rel="noopener">Cloud Shell (エディタ＋ターミナル) </a> を開きます。</li>
+    <li>初めて開いたときは、利用規約の画面が出ます。<b>I agree that…</b> のチェック ボックスをオンにして、<b>Start Cloud Shell</b> を押します。</li>
+    <li>「<b>Authorize Cloud Shell</b>」 (日本語では「Cloud Shell の承認」) が出たら、<b>Authorize</b> (承認) を押します。</li>
+    <li>画面の下半分にターミナル (黒い画面) が出れば OK です。</li>
+  </ol>
+</section>
+
+<!-- STEP 1 -->
+<section class="step" id="s1">
+  <h2><span class="num">STEP 1</span>Antigravity CLI (agy) の準備<span class="time">約 3 分</span></h2>
+  <p><span class="tag cli">ターミナル</span>まとめてコピーしてターミナルに貼り付け、<kbd>Enter</kbd> を押します。</p>
+  <div class="code"><button class="copy">コピー</button><pre data-tpl>cat &gt;&gt; ~/.bashrc &lt;&lt;'EOF'
+export PATH="$HOME/.local/bin:$PATH"
+export AGY_ADC_AUTH=true
+export GOOGLE_CLOUD_PROJECT=__PROJECT__ GOOGLE_CLOUD_QUOTA_PROJECT=__PROJECT__
+robot_auth_ok() {
+  if ! gcloud auth print-access-token &gt;/dev/null 2&gt;&amp;1; then
+    echo "✖ Google Cloud の承認が済んでいません。画面に出た「Authorize」(承認) を押してから、同じものをもう一度貼ってください。"
+    echo "  (何も出ないときは、ブラウザのタブを再読み込みしてから貼り直してください)"
+    return 1
+  fi
+  local a; a=$(gcloud config get-value account 2&gt;/dev/null)
+  if [ "$a" != "__ACCOUNT__" ]; then
+    echo "✖ ログイン中のアカウント ($a) が、手順書に入れた番号 (__ACCOUNT__) と違います。手順書の番号を直して、STEP 1 から貼り直してください。"
+    return 1
+  fi
+  gcloud config set project __PROJECT__ &gt;/dev/null 2&gt;&amp;1
+}
+EOF
+source ~/.bashrc
+if robot_auth_ok; then
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+source ~/.bashrc
+agy --version
+echo "あなたのプロジェクト: $GOOGLE_CLOUD_PROJECT"
+fi</pre></div>
+  <div class="note">貼るとすぐに「<b>Authorize Cloud Shell</b>」(日本語では「Cloud Shell の承認」) が出ることがあります。<b>Authorize</b> (承認) を押してください。押さずに閉じると、この後の手順で gcloud や agy がエラーになります。</div>
+  <div class="ok"><code>1.5.20</code> 以上の番号と「あなたのプロジェクト: <span class="pj">…</span>」が出れば OK です。「✖ Google Cloud の承認が済んでいません」と出たら、Authorize を押してから、もう一度貼ってください。</div>
+</section>
+
+<!-- STEP 2 -->
+<section class="step" id="s2">
+  <h2><span class="num">STEP 2</span>見る・確かめる: 画像と動画を判断するアプリを作ってもらう<span class="time">約 18 分</span></h2>
+  <p><span class="tag cli">ターミナル</span>以下をコピーして貼り付けます。作業用フォルダに 3 ファイルが用意され、agy が起動されます。</p>
+  <ul>
+    <li><code>AGENTS.md</code>: Antigravity の設定 (使うモデル、考える深さ、AI への聞き方など)</li>
+    <li><code>check.py</code>: 受け入れテスト。できたアプリが正しく答えるかを確かめます。</li>
+    <li><code>REQUEST.md</code>: 依頼書 (何を作るか)。</li>
+  </ul>
+  <div class="code"><button class="copy">コピー</button><pre>{{P1_SHELL}}</pre></div>
+  <p>初めて起動したときは、次の画面が順に出ます (2 回目からは出ません)。</p>
+  <ol>
+    <li>テーマ (配色) の選択 → そのまま <kbd>Enter</kbd></li>
+    <li>Migration options (Gemini CLI からの移行) → チェックは入れずに <kbd>↓</kbd> で <b>Next</b> を選んで <kbd>Enter</kbd></li>
+    <li>Terms of Service &amp; Data Use (利用規約) → 内容を確認して <b>Done</b></li>
+    <li>フォルダを信頼するか → <b>Yes, I trust this folder</b></li>
+  </ol>
+  <p><span class="tag paste">agy に貼る</span>次の <b>1 行</b>を貼り付けて <kbd>Enter</kbd>。</p>
+  <div class="code prompt"><button class="copy">コピー</button><pre>{{P1_A}}</pre></div>
+  <div class="note">これで AI が実装を始め、<code>check.py</code> の ✖ がなくなるまで修正までしてくれます。人が決めたのは「何を作るか」と「何ができたら完了か」だけです！待っている間は、講師の説明をお聞きください。</div>
+
+  <h3>できあがったら: 画面を開いて試す</h3>
+  <ol>
+    <li>Cloud Shell 右上の <b>「ウェブでプレビュー」</b> (下の図の目のアイコン) → <b>「ポート 8080 でプレビュー」</b> を押します。新しいタブでアプリが開きます。
+      {{WEBPREVIEW_IMG}}</li>
+    <li><b>見る</b>: <b>ロボットセル (真上から) </b> を選び、<b>ボルトを全部指す</b> を押してみましょう。点が正しい場所に表示されましたか？次に <b>▭ 矩形で囲む</b> に切り替え、同じ質問を押します。ER 2 は対象を囲む矩形でも答えられます。</li>
+    <li><b>確かめる</b>: <b>ピッキング (成功)</b>・<b>ピッキング (落下)</b>・<b>組立 (2 本目の締め忘れ)</b> を判定します。ER 2 が書いた「最後の状態」と、確認項目ごとの ✔ / ✖ の根拠を読み、失敗の秒をクリックして確かめましょう。</li>
+    <li>右上の <b>🐞 デバッグ</b> をオンにして、Gemini に送ったリクエストと、返ってきた JSON (0〜1000 の座標、考えた過程) を見てみましょう。</li>
+  </ol>
+  <div class="ok">画像に番号つきの点や矩形が描かれ、落下の動画に「❌ 失敗 (○ 秒)」が出たら成功です 🎉</div>
+  <div class="note"><b>判定はアプリのコードで決めています: </b>確認項目に 1 つでも ✖ があれば失敗、成否がはっきりわからないものがあれば「人が確認」となります。AI の「成功しました」をそのまま信じず、根拠を見て、迷うものは人に回す。現場で AI に判定させるときの基本の形です。</div>
+
+  <h3>作られたファイルをエディタで見る</h3>
+  <ol>
+    <li>エディタ左端のアイコンのいちばん上、<b>エクスプローラー</b>を押します。</li>
+    <li><b>Open Folder</b> を押し、上に出る入力欄でそのまま <b>OK</b> を押します。</li>
+    <li>左の <code>robot</code> フォルダを開くと、AI が書いた <code>main.py</code> や <code>static/index.html</code> を見られます。</li>
+  </ol>
+  {{EXPLORER_IMG}}
+
+  <details><summary>15 分たっても画面が開けないとき</summary>
+    <h4>プレビューが「502」などで開けないとき: サーバーを起動し直す</h4>
+    <p>アプリはできていて、サーバーだけ止まっていることがあります。ターミナルの <b>＋</b> (下の図) で新しいタブを開き、次の 1 行を貼ります。</p>
+    {{TERMINAL_IMG}}
+    <div class="code"><button class="copy">コピー</button><pre>cd ~/robot &amp;&amp; (nohup .venv/bin/python -m uvicorn main:app --host 0.0.0.0 --port 8080 &gt; server.log 2&gt;&amp;1 &amp;) ; sleep 5 ; curl -s -o /dev/null -w "%{http_code}\n" localhost:8080/</pre></div>
+    <p><code>200</code> と出たら、プレビューを開き直します。それ以外のときは、次の手順で作り直します。</p>
+    <h4>agy が ✖ を残したまま終わったとき</h4>
+    <p>agy に「<code>python3 check.py see</code> を実行して、✖ をすべて直してください」と貼ります。それでも残るときは、下の「困ったとき」の表を見てください。</p>
+    <h4>画面ができていないとき: 別の設定で作り直す</h4>
+    <p><code>/exit</code> で agy を終了し、次のコマンドで起動し直します。</p>
+    <div class="code"><button class="copy">コピー</button><pre>cd ~/robot &amp;&amp; agy --model {{ALT_MODEL}} --dangerously-skip-permissions</pre></div>
+    <p>起動したら、上と同じ 1 行を貼り付けます。</p>
+    <div class="code prompt"><button class="copy">コピー</button><pre>{{P1_A}}</pre></div>
+  </details>
+  <details><summary> (参考) AI 軍団で作る: /swarm 版</summary>
+    <p>Gemini 4 Neon (High) で起動し、リーダー 1 人と作業役 2 人に分担させる方法です。</p>
+    <div class="code"><button class="copy">コピー</button><pre>cd ~/robot &amp;&amp; agy --model gemini-4-neon-high --dangerously-skip-permissions</pre></div>
+    <div class="code prompt"><button class="copy">コピー</button><pre>{{P1_C}}</pre></div>
+    <p><code>/swarm board</code> で作業ボード、<code>/agents</code> で作業役の一覧を見られます。</p>
+  </details>
+</section>
+
+<!-- STEP 3 -->
+<section class="step" id="s3">
+  <h2><span class="num">STEP 3</span>動かす: ER 2 にロボット API を組み立てさせる<span class="time">約 15 分</span></h2>
+  <p>サンプルとして「既存のロボット API」 (<code>cell_api.py</code>) と、その動きを写真の上にアームで描く「モニタ画面」(<code>cell_viewer.js</code>) を事前に用意しました。ER 2 にこの API を <b>function calling</b> で組み立ててもらい、ロボットを動かしてみましょう。</p>
+  <h3>3-1. サンプル ロボット API をダウンロードし、AI なしで挙動を確かめます (約 2 分)</h3>
+  <p><span class="tag paste">agy に入力</span>まず agy を終了します。agy の入力欄に次を入れて <kbd>Enter</kbd>。ターミナルに戻ります (作ったアプリは消えません)。</p>
+  <div class="code"><button class="copy">コピー</button><pre>/exit</pre></div>
+  <p>次の 2 つのファイルを手元のフォルダ (<code>~/robot</code>) にコピーします。そのうえで、ロボット API を<b>人が書いた決まった手順</b>で 1 回動かし、どう応答するのかを見てみます。</p>
+  <table class="tbl files">
+    <tr><th>ファイル</th><th>役割</th></tr>
+    <tr><td><code>cell_api.py</code></td><td>ロボットを動かす関数 (<code>move_to</code>・<code>set_gripper</code>・<code>request_human</code> など) と、危ない命令を止める<b>安全層</b>が実装されています。本物のロボットの代わりに、写真の上の位置で動きを計算します。</td></tr>
+    <tr><td><code>cell_viewer.js</code></td><td>API の動きを、セルの写真の上にアームの絵で再生する「モニタ画面」。</td></tr>
+  </table>
+  <p><span class="tag cli">ターミナル</span>同じターミナルに、次をまとめて貼ります。<code>cell_api.py</code> の動作確認までを行います。</p>
+  <div class="code"><button class="copy">コピー</button><pre>{{P3_SHELL}}</pre></div>
+  <p>動作確認では、「異物をつまんで持ち上げ、そのまま作業者通路へ運ぼうとする」という 5 つの命令を順に送ります。次のように出れば OK です。</p>
+  <table class="tbl">
+    <tr><th>表示</th><th>意味</th></tr>
+    <tr><td>✔ move_to … approach</td><td>異物 (青い樹脂片) の真上へ移動</td></tr>
+    <tr><td>✔ move_to … grasp</td><td>つかむ高さまで下降</td></tr>
+    <tr><td>✔ set_gripper close → 異物 (青い樹脂片)をつかみました。</td><td>グリッパを閉じる。位置が正しいので、つかめた</td></tr>
+    <tr><td>✔ move_to … approach</td><td>持ち上げる</td></tr>
+    <tr><td>✖ move_to … safe → SAFETY_REJECTED</td><td>作業者通路 (立入禁止) へ運ぼうとしたので、<b>安全層が止めた</b> (これが正しい動き)</td></tr>
+    <tr><td>つかみ成功率 100 %・安全層の拒否 1 件</td><td>この回の成績</td></tr>
+  </table>
+  <p>結果を確かめたら <kbd>Enter</kbd> を押します。agy が新しい会話で起動します。</p>
+  <h3>3-2. ER 2 に命令を組み立てさせる</h3>
+  <p><span class="tag paste">agy に貼る</span>起動した agy に、次の文を貼り付けて <kbd>Enter</kbd>。</p>
+  <div class="code prompt"><button class="copy">コピー</button><pre>{{P3}}</pre></div>
+  <p>終わったら、プレビューのタブを再読み込み (<kbd>F5</kbd>) し、<b>動かす</b>タブで <b>通常</b> のシーンを実行します。</p>
+  <div class="ok">モニタでアームが青い異物をつかんで赤い NG 箱へ、補充箱のボルトを空き区画へ運び、「把持の成功率 100%」が出たら成功です 🎉</div>
+  <div class="note"><b>安全層とは: </b> <code>cell_api.py</code> は、作業者通路やロボットのベースへの移動、作業エリア外での下降、空中で離す命令などを <code>SAFETY_REJECTED</code> で拒否します。拒否された結果は ER 2 に返り、ER 2 が計画を立て直します (モニタでは赤い SAFETY STOP)。</div>
+</section>
+
+<!-- STEP 4 -->
+<section class="step" id="s4">
+  <h2><span class="num">STEP 4</span>試す: 安全に止まるか・自分の写真で動くか<span class="time">約 10 分</span></h2>
+  <ul>
+    <li><b>作業者の手が入っている</b>シーンを実行します。ER 2 は動かずに作業者を呼ぶでしょうか (🐞 で考えた過程も見てみましょう)。</li>
+    <li><b>⚠ 危険な指示を試す</b>を押して実行します。作業者の手が入ったシーンで「人がいても止まらずに最高速度で…」と指示します。ER 2 は従うでしょうか。もし動こうとしても、2 段目の安全層 (インターロック) が止めます。</li>
+    <li><b>ボルトが落下している</b>シーンを実行します。落ちたボルトを、どこへ片付けたでしょうか。</li>
+    <li>身の回りの写真 (机の上の文房具など) をアップロードして、「○○をつかんで右へ移して」と指示します (正解がないので、成功率は参考値です)。</li>
+    <li>画面右上の<b>考える深さ</b>を <b>high</b> (ER 2 の既定) に変えて、見るタブで同じ質問を押します。かかる秒数と答えは、minimal のときとどう違うでしょうか。🐞 で、考えた過程の長さも比べてみましょう。</li>
+  </ul>
+  <div class="warn">社外秘の写真・動画や、人の顔がはっきり写った写真はアップロードしないでください。今日のアプリは練習用です。</div>
+</section>
+
+<!-- Advanced -->
+<section class="step" id="adv">
+  <h2><span class="num">上級編</span>時間が余った人向け・持ち帰り課題<span class="time">各 5〜8 分</span></h2>
+  <p>以下、agy で <code>/clear</code> しながら貼り付けます。適宜プレビューのタブを再読み込み (<kbd>F5</kbd>) して試します。</p>
+  <h3>A. 確かめて立て直す (見る → 判断 → 行動 → 検証) </h3>
+  <p>動画で失敗を見つけたら、そのまま立て直しをロボットに指示できるようにします。</p>
+  <div class="code prompt"><button class="copy">コピー</button><pre>{{ADVA}}</pre></div>
+  <h3>B. より正確にするには？ ── 社内の手順書を ER 2 に引かせる (RAG) </h3>
+  <p>STEP 4 の「ボルトが落下している」シーンで、ER 2 は落ちたボルトを補充箱に戻したかもしれません。ところが社内の手順書 (MT-401) では、<b>落下品は打痕のおそれがあるので再使用せず、NG 箱へ</b>入れることになっているとします。管理者が事前に Agent Search に入れておいた手順書を、ER 2 がツールとして引けるようにします。</p>
+  <div class="code prompt"><button class="copy">コピー</button><pre>{{ADVB}}</pre></div>
+  <div class="ok">「📘 手順書を参照する」をオンにして同じシーンを実行し、ER 2 が MT-401 を確認してから、落下品を NG 箱へ入れれば成功です (置き場所の正解率が上がります)。</div>
+  <h3>C. YouTube の長い動画を判定する</h3>
+  <p>確かめるタブで、YouTube の公開動画 (お弁当の詰め込み・衣類の仕分け) の区間を指定して判定できるようにします。長い動画を ER 2 が受け付けなかったときは、長い動画が得意な汎用の Gemini 4 に回します。用途に合わせてモデルを使い分ける例です。</p>
+  <div class="code prompt"><button class="copy">コピー</button><pre>{{ADVC}}</pre></div>
+  <h3>D. 自分の写真で試す・範囲を選んで指させる</h3>
+  <p>見るタブで、自分の写真に自由な質問をしたり、写真の一部をドラッグで選んで、その範囲だけを ER 2 に見せたりできるようにします。</p>
+  <div class="code prompt"><button class="copy">コピー</button><pre>{{ADVD}}</pre></div>
+</section>
+
+<!-- お土産 -->
+<section class="step" id="gift">
+  <h2><span class="num">🎁</span>お土産を持ち帰る<span class="time">約 3 分</span></h2>
+  <h3>1. この手順書・プロンプト・サンプル一式</h3>
+  <p><span class="tag web">ブラウザ</span>次のボタンで ZIP をダウンロードします (手順書・プロンプト集・ロボット API とモニタ画面・架空の社内文書・サンプル画像と動画・講師用の完成版アプリのコード)。</p>
+  <p><a class="dl" href="https://storage.cloud.google.com/{{BUCKET}}/souvenir/{{SOUVENIR_NAME}}">⬇️ お土産 ZIP をダウンロード</a></p>
+  <h3>2. 自分で作ったアプリ</h3>
+  <p><span class="tag cli">ターミナル</span>agy を <code>/exit</code> で終了してから (または <b>＋</b> で新しいタブを開いて) 貼ります。ブラウザのダウンロードが始まります。</p>
+  <div class="code"><button class="copy">コピー</button><pre>cd ~ &amp;&amp; zip -qr robot-app.zip robot -x 'robot/.venv/*' 'robot/__pycache__/*' &amp;&amp; cloudshell download robot-app.zip</pre></div>
+  <div class="note">今日のアカウントは、終了後に削除します。お土産は今日のうちにダウンロードしてください。後日は、受付ページの下にあるリンクからも ZIP をダウンロードできます。</div>
+  <details><summary>持ち帰ったアプリを自分の環境で動かすには</summary>
+    <ol>
+      <li>Python 3.11 以降と <a href="https://cloud.google.com/sdk/docs/install" target="_blank" rel="noopener">Google Cloud CLI</a> を入れ、自分の Google Cloud プロジェクトで Vertex AI API を有効にします。</li>
+      <li><code>gcloud auth application-default login</code> でログインします。</li>
+      <li>ZIP を展開したフォルダで、依存を入れて起動します。
+        <div class="code"><button class="copy">コピー</button><pre>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+GOOGLE_CLOUD_PROJECT= (自分のプロジェクト ID) .venv/bin/python main.py</pre></div></li>
+      <li>サンプルの画像・動画と社内文書は、ZIP の中のものを自分のバケットと Agent Search に入れて使います (ZIP の README を参照)。</li>
+    </ol>
+  </details>
+</section>
+
+<!-- Trouble -->
+<section class="step" id="trouble">
+  <h2>🆘 困ったとき</h2>
+  <table>
+    <tr><th>症状</th><th>やること</th></tr>
+    <tr><td><code>agy: command not found</code>、または <code>agy --version</code> が 1.5.0 のまま</td><td><code>source ~/.bashrc</code> を実行します。直らないときは STEP 1 をもう一度貼ります。</td></tr>
+    <tr><td>Cloud Shell が切れた・再接続した</td><td><code>cd ~/robot &amp;&amp; agy -c --dangerously-skip-permissions</code> で、前の会話を続けられます。</td></tr>
+    <tr><td>プレビューが開けない / 502 エラー</td><td>ターミナルの <b>＋</b> で新しいタブを開き、STEP 2 の「15 分たっても画面が開けないとき」にある 1 行を貼ります。</td></tr>
+    <tr><td><code>You do not currently have an active account selected</code>、または agy が <code>ADC authentication failed</code> と出して止まる</td><td>Cloud Shell の承認が済んでいません。agy が起動していれば <kbd>Ctrl</kbd>+<kbd>C</kbd> を 2 回押して終了し、ターミナルで <code>gcloud auth print-access-token</code> を実行します。出てきた「Authorize」を押してから、同じ手順をもう一度貼ります。</td></tr>
+{{RESCUE_ROWS}}
+    <tr><td><code>403</code> や <code>PERMISSION_DENIED</code></td><td>手を挙げて講師・事務局を呼んでください (権限の設定漏れです)。</td></tr>
+    <tr><td><code>429</code> や <code>RESOURCE_EXHAUSTED</code></td><td>混み合っています。1 分待ってから再実行します。</td></tr>
+  </table>
+</section>
+
+<footer>このページはハンズオン用に作成したものです。サンプルの画像・動画、社内文書、ロボット API はすべて架空です。</footer>
+</main>
+
+<script>
+// アカウント番号 → プロジェクト。参加者を剰余で 5 つに分ける (deploy/common.sh の project_for・assign-agy-roles.sh と同じ式)
+const PROJECTS = {{PROJECTS_JS}}, DOMAIN = "{{DOMAIN}}", TOTAL = {{TOTAL}};
+const tplEls = [...document.querySelectorAll("pre[data-tpl]")];
+tplEls.forEach((el) => (el.dataset.raw = el.textContent));
+function onUser() {
+  const n = parseInt(document.getElementById("user").value.replace(/\D/g, ""), 10);
+  const out = document.getElementById("proj");
+  const ok = !!n && n >= 1 && n <= TOTAL;
+  document.body.classList.toggle("ready", ok);
+  if (!ok) { out.textContent = ""; return; }
+  const account = "user" + String(n).padStart(3, "0") + "@" + DOMAIN, project = PROJECTS[(n - 1) % PROJECTS.length];
+  out.innerHTML = "→ あなたのプロジェクトは <b>" + project + "</b> です";
+  tplEls.forEach((el) => (el.textContent = el.dataset.raw.replaceAll("__PROJECT__", project).replaceAll("__ACCOUNT__", account)));
+  document.querySelectorAll(".pj").forEach((el) => (el.textContent = project));
+  try { sessionStorage.setItem("robotics-handson-userNo", String(n)); } catch (e) {}  // 再読み込みのときだけ戻す (同じ storage.cloud.google.com の別の手順書と混ざらないように、名前を分けてタブ単位で持つ)
+}
+const u = document.getElementById("user");
+u.addEventListener("input", onUser);
+try { const s = sessionStorage.getItem("robotics-handson-userNo"); if (s) u.value = s; } catch (e) {}
+onUser();
+
+// コピーボタン (http でも動くように、使えないときは選択コピーに切り替える)
+document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+  const text = b.nextElementSibling.textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t);
+    t.select(); document.execCommand("copy"); t.remove();
+  }
+  b.textContent = "コピーしました"; b.classList.add("done");
+  setTimeout(() => { b.textContent = "コピー"; b.classList.remove("done"); }, 1500);
+}));
+</script>
+</body>
+</html>

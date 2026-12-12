@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+google-genai<3
+google-cloud-storage
+pytest
+httpx

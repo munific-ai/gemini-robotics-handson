@@ -1,0 +1,86 @@
+[
+ {
+  "project": "robotics-handson-2",
+  "users": 20,
+  "ramp_s": 60.0,
+  "wall_s": 95,
+  "http_requests": 200,
+  "http_429": 0,
+  "http_5xx": 0,
+  "gemini_rpm_avg": 126.8,
+  "rows": [
+   {
+    "kind": "point",
+    "calls": 60,
+    "failed": 0,
+    "failed_quota": 0,
+    "median_s": 3.3,
+    "p90_s": 4.3,
+    "max_s": 5.2
+   },
+   {
+    "kind": "video",
+    "calls": 60,
+    "failed": 0,
+    "failed_quota": 0,
+    "median_s": 5.5,
+    "p90_s": 7.2,
+    "max_s": 9.2
+   },
+   {
+    "kind": "act",
+    "calls": 40,
+    "failed": 0,
+    "failed_quota": 0,
+    "median_s": 4.3,
+    "p90_s": 5.7,
+    "max_s": 6.4
+   }
+  ],
+  "errors": [],
+  "at": "2026-12-06 00:49"
+ },
+ {
+  "project": "robotics-handson-2",
+  "users": 40,
+  "ramp_s": 60.0,
+  "wall_s": 139,
+  "http_requests": 514,
+  "http_429": 115,
+  "http_5xx": 0,
+  "gemini_rpm_avg": 221.7,
+  "rows": [
+   {
+    "kind": "point",
+    "calls": 120,
+    "failed": 0,
+    "failed_quota": 0,
+    "median_s": 7.5,
+    "p90_s": 9.7,
+    "max_s": 39.8
+   },
+   {
+    "kind": "video",
+    "calls": 120,
+    "failed": 1,
+    "failed_quota": 1,
+    "median_s": 7.8,
+    "p90_s": 22.1,
+    "max_s": 41.5
+   },
+   {
+    "kind": "act",
+    "calls": 80,
+    "failed": 0,
+    "failed_quota": 0,
+    "median_s": 5.6,
+    "p90_s": 22.8,
+    "max_s": 41.0
+   }
+  ],
+  "errors": [
+   "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Quota exceeded for aiplatform.googleapis.com/global_generate_content_requests_per_minute_per_project"
+  ],
+  "at": "2026-12-06 00:51"
+ }
+]

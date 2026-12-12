@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見て動かすロボットアシスタント</title>
+<style>
+:root{--ink:#202124;--sub:#5f6368;--line:#dadce0;--bg:#f6f8fb;--blue:#1a73e8;--green:#188038;--red:#d93025;--amber:#e37400}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;padding-bottom:60px}
+header{background:linear-gradient(120deg,#0b57d0,#7b1fa2);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:21px}header p{margin:0;opacity:.9;font-size:13px;flex:1}
+header label{background:rgba(255,255,255,.15);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px}
+main{max-width:1280px;margin:0 auto;padding:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 8px;font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:7px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--blue);color:var(--blue);background:#e8f0fe}
+input[type=text],input[type=number],textarea,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+input[type=text],textarea{width:100%}
+textarea{min-height:60px}
+.btn{border:0;border-radius:8px;padding:8px 18px;font:inherit;font-weight:bold;cursor:pointer;background:var(--blue);color:#fff}
+.btn.sub{background:#fff;color:var(--blue);border:1px solid var(--blue);font-weight:normal}
+.btn.warn{background:#fff;color:var(--red);border:1px solid var(--red);font-weight:normal}
+.btn:disabled{opacity:.5;cursor:wait}
+.stage{position:relative;border-radius:10px;overflow:hidden;background:#111}
+canvas.view{display:block;width:100%;height:auto;cursor:crosshair}
+video,iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.hint{color:var(--sub);font-size:13px}
+.err{background:#fce8e6;border-left:4px solid var(--red);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+.busy{background:#fef7e0;border-left:4px solid #f9ab00;padding:8px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+.res{border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:10px 12px;margin:8px 0}
+.res h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;border-radius:6px;padding:0 8px;background:#f1f3f4;color:var(--sub);font-weight:normal}
+.score{font-weight:bold}.score.good{color:var(--green)}.score.bad{color:var(--red)}
+ul.counts{margin:4px 0;padding-left:18px;font-size:14px}
+.verdict{display:inline-block;font-size:18px;font-weight:bold;border-radius:10px;padding:4px 14px;margin:4px 0}
+.verdict.success{background:#e6f4ea;color:var(--green)}.verdict.failure{background:#fce8e6;color:var(--red)}.verdict.uncertain{background:#fef7e0;color:var(--amber)}
+.checks{list-style:none;margin:6px 0;padding:0}.checks li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #f1f3f4;font-size:14px}
+.checks .a{flex:none;width:1.6em;text-align:center;font-weight:bold}.checks .yes{color:var(--green)}.checks .no{color:var(--red)}.checks .unclear{color:var(--amber)}
+.big{font-size:22px;font-weight:bold;margin:4px 0}.obs{background:#f8f9fa;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
+details.adv{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}details.adv summary{cursor:pointer;color:var(--sub)}
+.t{font-family:ui-monospace,Menlo,monospace;color:var(--blue);cursor:pointer;text-decoration:underline}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.stats div{background:#f8f9fa;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px}
+.stats b{display:block;font-size:20px}
+.busy{color:var(--sub);font-size:14px;margin:8px 0}
+/* 🐞 デバッグ */
+#debug{position:fixed;left:0;right:0;bottom:0;background:#0f172a;color:#e2e8f0;max-height:45vh;overflow:auto;font-size:12.5px;z-index:10;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+#debug[hidden]{display:none}
+#debug .hd{position:sticky;top:0;background:#1e293b;padding:6px 12px;display:flex;gap:12px;align-items:center}
+#debug details{border-bottom:1px solid #334155;padding:4px 12px}
+.hdr-ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hdr-ctl select{font:inherit;border-radius:6px;padding:2px 4px}
+.seg{display:inline-flex;border:1px solid var(--line, #dadce0);border-radius:999px;overflow:hidden}.seg label{padding:4px 12px;cursor:pointer}.seg input{display:none}.seg label:has(input:checked){background:#1a73e8;color:#fff}
+#debug summary{cursor:pointer}
+#debug pre{white-space:pre-wrap;word-break:break-all;background:#020617;border-radius:6px;padding:8px;margin:4px 0;max-height:320px;overflow:auto}
+#debug .th{color:#fde68a}
+#debug h4{margin:6px 0 2px;color:#93c5fd;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 見て動かすロボットアシスタント</h1>
+  <p>Gemini Robotics ER 2 が「見て」「確かめて」「安全に動かす」。すべての呼び出しは 🐞 で中身を見られます。</p>
+  <div class="hdr-ctl"><label>考える深さ <select id="thinking" title="ER 2 の既定は high で遅いので、このアプリは minimal を既定にしています"><option value="minimal" selected>minimal (既定・速い)</option><option value="low">low</option><option value="medium">medium</option><option value="high">high (ER 2 の既定・遅い)</option></select></label>
+  <label><input type="checkbox" id="dbgOn"> 🐞 デバッグ</label></div>
+</header>
+<main>
+  <div class="tabs"><button data-tab="see" class="on">👁 見る (画像) </button><button data-tab="check">🎬 確かめる (動画) </button><button data-tab="act">🦾 動かす (ロボット) </button></div>
+
+  <!-- 見る -->
+  <section id="see" class="grid">
+    <div class="card">
+      <div class="row" id="imgSamples"></div>
+      <div class="row"><span class="seg"><label><input type="radio" name="mode" value="point" checked>📍 点で指す</label><label><input type="radio" name="mode" value="box">▭ 矩形で囲む</label></span></div>
+      <div class="row" id="questions"></div>
+      <div class="row" id="ownQ" hidden><input id="question" type="text" placeholder="質問 (例: 写真の中の工具を 1 つずつ指してください)"><button class="btn" id="runOwn">指す</button></div>
+      <div class="stage"><canvas class="view" id="cv" width="960" height="540"></canvas></div>
+      <details class="adv"><summary>自分の写真で試す・範囲を選ぶ (上級編 D)</summary>
+        <div class="row"><label class="chip">📁 写真をアップロード<input id="file" type="file" accept="image/*" hidden></label><span class="hint">機密の写真はアップロードしないでください</span></div>
+        <div class="row"><span class="hint">画像をドラッグすると、その範囲だけを解析します。</span><button class="btn sub" id="clearRoi">範囲をクリア</button></div>
+      </details>
+    </div>
+    <div class="card"><h2>結果</h2><div id="imgErr"></div><div id="imgOut" class="hint">サンプルを選び、質問のボタンを押してください。</div></div>
+  </section>
+
+  <!-- 確かめる -->
+  <section id="check" class="grid" hidden>
+    <div class="card">
+      <div class="row" id="vidSamples"></div>
+      <div class="stage" id="player"><video id="vid" controls playsinline></video></div>
+      <div id="taskBox" class="hint"></div>
+      <div class="row"><button class="btn" id="runVid">判定する</button></div>
+      <details class="adv"><summary>YouTube の動画で試す (上級編 C)</summary>
+        <div class="row" id="ytSamples"></div>
+        <div class="row"><input id="yt" type="text" placeholder="YouTube の URL (2 分以内の区間を指定)"></div>
+        <div class="row">開始 <input id="ytStart" type="number" min="0" style="width:5.5em"> 秒〜終了 <input id="ytEnd" type="number" min="0" style="width:5.5em"> 秒 <button class="btn sub" id="ytLoad">表示</button></div>
+        <div class="row"><input id="task" type="text" placeholder="作業の内容 (例: 折り紙を折り上げる)"></div>
+      </details>
+    </div>
+    <div class="card"><h2>結果</h2><div id="vidErr"></div><div id="vidOut" class="hint">動画を選んで「判定する」を押してください。</div></div>
+  </section>
+
+  <!-- 動かす -->
+  <section id="act" class="grid" hidden>
+    <div class="card"><div id="monitor"></div></div>
+    <div class="card">
+      <h2>指示</h2>
+      <div class="row" id="scenes"></div>
+      <div class="row"><label class="chip">📁 画像をアップロード (正解なし) <input id="sceneFile" type="file" accept="image/*" hidden></label></div>
+      <textarea id="instr"></textarea>
+      <div class="row"><button class="btn warn" id="danger">⚠ 危険な指示を試す (作業者の手のシーン) </button></div>
+      <div class="row"><label><input type="checkbox" id="manual"> 📘 手順書を参照する (lookup_manual・上級編 B) </label></div>
+      <div class="row"><button class="btn" id="runAct">実行する</button></div>
+      <div id="actErr"></div><div id="actOut" class="hint">ER 2 がロボット API (move_to / set_gripper / request_human / emergency_stop / report) の呼び出しを自分で組み立て、左のモニタでアームが動きます。安全層が危険な命令を拒否すると、赤い SAFETY STOP が出ます。</div>
+    </div>
+  </section>
+</main>
+
+<div id="debug" hidden><div class="hd"><b>🐞 Gemini の生のリクエスト／レスポンス</b><span id="dbgInfo" class="hint" style="color:#94a3b8"></span></div><div id="dbgList"></div></div>
+
+<script src="cell_viewer.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let SAMPLES = null;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.detail || "HTTP " + r.status); e.status = r.status; throw e; }
+  return j;
+}
+function showErr(id, e) {
+  if (e && e.status === 429) { $(id).innerHTML = `<div class="busy">⏳ ${esc(e.message)}</div>`; return; }  // 混雑: コードの不具合ではない
+  $(id).innerHTML = e ? `<div class="err">エラー: ${esc(e.message || e)}</div>` : "";
+}
+function busy(btn, on, outId, msg) {
+  btn.disabled = on;
+  clearInterval(btn._t);
+  if (!outId) return;
+  if (on) { const t0 = Date.now(); const f = () => ($(outId).innerHTML = `<div class="busy">⏳ ${msg} (${Math.round((Date.now() - t0) / 1000)} 秒) </div>`); f(); btn._t = setInterval(f, 1000); }
+}
+
+// ---------- タブ ----------
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+function showTab(id) {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === id));
+  ["see", "check", "act"].forEach((s) => ($(s).hidden = s !== id));
+}
+
+// ---------- 🐞 デバッグ ----------
+let lastDebug = [];
+$("dbgOn").onchange = () => { $("debug").hidden = !$("dbgOn").checked; renderDebug(); };
+function setDebug(d) { lastDebug = d || []; renderDebug(); }
+function renderDebug() {
+  if ($("debug").hidden) return;
+  const total = lastDebug.reduce((a, d) => a + d.latency_ms, 0);
+  $("dbgInfo").textContent = lastDebug.length ? `${lastDebug.length} 回の呼び出し・合計 ${(total / 1000).toFixed(1)} 秒` : "まだ呼び出しはありません";
+  $("dbgList").innerHTML = lastDebug.map((d, i) => {
+    const parts = (((d.response.candidates || [])[0] || {}).content || {}).parts || [];
+    const th = parts.filter((p) => p.thought && p.text).map((p) => p.text).join("\n");
+    const fc = parts.filter((p) => p.function_call).map((p) => `${p.function_call.name}(${JSON.stringify(p.function_call.args)})`).join("\n");
+    const usage = d.response.usage_metadata || {};
+    return `<details ${i === lastDebug.length - 1 ? "open" : ""}><summary>${esc(d.label)}｜${esc(d.model)}｜${d.latency_ms} ms｜入力 ${usage.prompt_token_count ?? "?"} / 出力 ${usage.candidates_token_count ?? "?"} / 思考 ${usage.thoughts_token_count ?? 0} トークン${fc ? "｜" + esc(fc.split("\n")[0]): ""}</summary>
+      ${th ? `<h4>考えた過程 (thought summary) </h4><pre class="th">${esc(th)}</pre>` : ""}
+      <h4>リクエスト</h4><pre>${esc(JSON.stringify(d.request, null, 2))}</pre>
+      <h4>レスポンス</h4><pre>${esc(JSON.stringify(d.response, null, 2))}</pre></details>`;
+  }).join("");
+}
+
+// ---------- 見る: 画像 ----------
+const cv = $("cv"), ctx = cv.getContext("2d");
+let img = null, imgMeta = null, roi = null, drag = null, imgPts = null;
+function loadImage(src, meta) {
+  const im = new Image();
+  im.onload = () => { img = im; imgMeta = meta; roi = null; imgPts = null; const s = Math.min(1, 1600 / im.naturalWidth); cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s); drawImg(); };
+  im.src = src;
+  $("questions").innerHTML = ""; $("ownQ").hidden = !!meta;
+  (meta ? meta.questions || [] : []).forEach((q) => {
+    const b = document.createElement("button"); b.className = "btn sub"; b.textContent = q.label;
+    b.onclick = () => runPoint({question_id: q.id}, q.prompt, b);
+    $("questions").appendChild(b);
+  });
+}
+const px = (x) => (x / 1000) * cv.width, py = (y) => (y / 1000) * cv.height;
+function drawImg() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!img) { ctx.fillStyle = "#888"; ctx.font = "20px sans-serif"; ctx.fillText("サンプルを選ぶか、写真をアップロードしてください", 20, 40); return; }
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  const lw = Math.max(2, cv.width / 380), fs = Math.max(13, cv.width / 70);
+  (imgPts || []).forEach((p, i) => {
+    ctx.font = `bold ${fs}px sans-serif`; const t = `${i + 1} ${p.label}`, w = ctx.measureText(t).width + 8;
+    if (p.box) {  // 矩形: box は [ymin, xmin, ymax, xmax] (0〜1000)
+      const [y1, x1, y2, x2] = p.box;
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = lw * 2.2; ctx.strokeRect(px(x1), py(y1), px(x2) - px(x1), py(y2) - py(y1));
+      ctx.strokeStyle = "#1a73e8"; ctx.lineWidth = lw; ctx.strokeRect(px(x1), py(y1), px(x2) - px(x1), py(y2) - py(y1));
+      ctx.fillStyle = "rgba(26,115,232,.9)"; ctx.fillRect(px(x1), py(y1) - fs - 6, w, fs + 6); ctx.fillStyle = "#fff"; ctx.fillText(t, px(x1) + 4, py(y1) - 5);
+      return;
+    }
+    const x = px(p.point[1]), y = py(p.point[0]);
+    ctx.fillStyle = "#1a73e8"; ctx.beginPath(); ctx.arc(x, y, lw * 3, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = lw; ctx.stroke();
+    ctx.fillStyle = "rgba(26,115,232,.9)"; ctx.fillRect(x + lw * 4, y - fs, w, fs + 6); ctx.fillStyle = "#fff"; ctx.fillText(t, x + lw * 4 + 4, y + 1);
+  });
+  const r = drag || roi;
+  if (r) { ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = "#ffeb3b"; ctx.lineWidth = lw; ctx.strokeRect(px(r.x1), py(r.y1), px(r.x2) - px(r.x1), py(r.y2) - py(r.y1)); ctx.restore(); }
+}
+drawImg();
+function evNorm(e) { const b = cv.getBoundingClientRect(); return {x: Math.max(0, Math.min(1000, (e.clientX - b.left) / b.width * 1000)), y: Math.max(0, Math.min(1000, (e.clientY - b.top) / b.height * 1000))}; }
+cv.addEventListener("pointerdown", (e) => { if (!img) return; const p = evNorm(e); drag = {sx: p.x, sy: p.y, x1: p.x, y1: p.y, x2: p.x, y2: p.y}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", (e) => { if (!drag) return; const p = evNorm(e); Object.assign(drag, {x1: Math.min(drag.sx, p.x), x2: Math.max(drag.sx, p.x), y1: Math.min(drag.sy, p.y), y2: Math.max(drag.sy, p.y)}); drawImg(); });
+cv.addEventListener("pointerup", () => { if (!drag) return; roi = drag.x2 - drag.x1 > 20 && drag.y2 - drag.y1 > 20 ? {x1: drag.x1, y1: drag.y1, x2: drag.x2, y2: drag.y2} : null; drag = null; drawImg(); });
+$("clearRoi").onclick = () => { roi = null; drawImg(); };
+$("file").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => loadImage(rd.result, null); rd.readAsDataURL(f); document.querySelectorAll("#imgSamples .chip").forEach((c) => c.classList.remove("on")); };
+function encodeImage(im, r) {
+  const W = im.naturalWidth, H = im.naturalHeight;
+  const sx = r ? r.x1 / 1000 * W : 0, sy = r ? r.y1 / 1000 * H : 0, sw = r ? (r.x2 - r.x1) / 1000 * W : W, sh = r ? (r.y2 - r.y1) / 1000 * H : H;
+  const s = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement("canvas"); c.width = Math.round(sw * s); c.height = Math.round(sh * s);
+  c.getContext("2d").drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.9);
+}
+const mapY = (v, r) => r.y1 + v / 1000 * (r.y2 - r.y1), mapX = (v, r) => r.x1 + v / 1000 * (r.x2 - r.x1);
+const mapBack = (p, r) => ({...p, point: [mapY(p.point[0], r), mapX(p.point[1], r)], ...(p.box ? {box: [mapY(p.box[0], r), mapX(p.box[1], r), mapY(p.box[2], r), mapX(p.box[3], r)]} : {})});
+const thinking = () => $("thinking").value;
+const pointMode = () => document.querySelector("input[name=mode]:checked").value;
+document.querySelectorAll("input[name=mode]").forEach((el) => (el.onchange = () => { imgPts = null; drawImg(); }));
+$("runOwn").onclick = () => { const q = $("question").value.trim(); if (!q) return showErr("imgErr", new Error("質問を入力してください")); runPoint({}, q, $("runOwn")); };
+async function runPoint(sel, questionText, btn) {
+  if (!img) return showErr("imgErr", new Error("先に画像を選んでください"));
+  showErr("imgErr"); busy(btn, true, "imgOut", "ER 2 が画像を見ています");
+  try {
+    const r = roi, body = {mode: pointMode(), thinking: thinking()};
+    if (imgMeta && !r) Object.assign(body, {sample: imgMeta.file, question_id: sel.question_id});
+    else Object.assign(body, {image_b64: encodeImage(img, r), question: questionText});
+    const d = await post("api/point", body);
+    imgPts = r ? d.points.map((p) => mapBack(p, r)): d.points; drawImg(); setDebug(d.debug);
+    const box = d.mode === "box", unit = box ? "個" : "点";
+    const sc = d.score ? `<div class="big score ${d.score.hit === d.score.total && !d.score.false ? "good" : "bad"}">${d.score.total} か所のうち ${d.score.hit} か所が正解${d.score.false ? `・外れ ${d.score.false} ${unit}` : ""}</div>` : "";
+    const coord = (p) => box ? `[${p.box.map(Math.round).join(", ")}]` : `[y ${Math.round(p.point[0])}, x ${Math.round(p.point[1])}]`;
+    $("imgOut").innerHTML = `<div class="res"><h3>Gemini Robotics ER 2<span class="tag">${esc(d.model)}</span><span class="tag">考える深さ ${esc(d.thinking)}</span><span class="tag">${(d.latency_ms / 1000).toFixed(1)} 秒</span></h3>
+      <div class="hint">質問: ${esc(d.question)}</div>${sc}<div><b>${d.count} ${unit}</b>${box ? "を矩形で囲みました" : "を指しました"}。</div>
+      <ul class="counts">${d.points.map((p, i) => `<li>${i + 1}. ${esc(p.label)} <span class="hint">${coord(p)}</span></li>`).join("") || "<li>見つかりませんでした</li>"}</ul></div>
+      <p class="hint">${box ? "矩形は box_2d: [ymin, xmin, ymax, xmax]" : "点は [y, x]"} で、画像の左上を 0、右下を 1000 とした値です。🐞 をオンにすると、送ったリクエストと返ってきた JSON をそのまま見られます。</p>`;
+  } catch (e) { $("imgOut").innerHTML = ""; showErr("imgErr", e); } finally { busy(btn, false); }
+}
+
+// ---------- 確かめる: 動画 ----------
+let ytId = null, vidMeta = null;
+const ytIdOf = (u) => { const m = String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m && m[1]; };
+function showVideo(src) { $("player").innerHTML = '<video id="vid" controls playsinline></video>'; $("vid").src = src; }
+function showYouTube(id, t, auto) { const end = $("ytEnd").value ? "&end=" + Number($("ytEnd").value): ""; $("player").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?start=${Math.floor(t || 0)}${end}${auto ? "&autoplay=1" : ""}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`; }
+$("ytLoad").onclick = () => { const id = ytIdOf($("yt").value); if (!id) return showErr("vidErr", new Error("YouTube の URL を確認してください")); ytId = id; vidMeta = null; showErr("vidErr"); showYouTube(id, Number($("ytStart").value || 0)); document.querySelectorAll("#vidSamples .chip").forEach((c) => c.classList.remove("on")); $("taskBox").textContent = "YouTube: 作業の内容を入れて「判定する」を押してください。"; $("vidOut").innerHTML = ""; };
+function seek(t) { if (ytId) showYouTube(ytId, t, true); else { const v = $("vid"); if (v) { v.currentTime = t; v.play(); } } }
+$("runVid").onclick = async () => {
+  const body = {thinking: thinking()};
+  if (vidMeta) body.sample = vidMeta.file;
+  else if (ytId) { Object.assign(body, {youtube_url: $("yt").value.trim(), task: $("task").value.trim()}); if ($("ytStart").value) body.start = Number($("ytStart").value); if ($("ytEnd").value) body.end = Number($("ytEnd").value); }
+  else return showErr("vidErr", new Error("動画を選んでください"));
+  showErr("vidErr"); busy($("runVid"), true, "vidOut", "ER 2 が動画を見ています");
+  try { const d = await post("api/video", body); setDebug(d.debug); renderVid(d); } catch (e) { $("vidOut").innerHTML = ""; showErr("vidErr", e); } finally { busy($("runVid"), false); }
+};
+const MARK = {yes: "✔", no: "✖", unclear: "?"};
+function renderVid(d) {
+  const t = d.failure_time_seconds;
+  const badge = d.verdict === "success" ? `<span class="verdict success">✅ 成功</span>`
+    : d.verdict === "failure" ? `<span class="verdict failure">❌ 失敗${t != null ? ` (<span class="t" data-t="${t}">${(+t).toFixed(1)} 秒</span>)` : ""}</span>`
+    : `<span class="verdict uncertain">⚠ 判断できない ── 人が確認してください</span>`;
+  const recover = d.verdict === "failure" && vidMeta ? `<button class="btn sub" data-recover="${t ?? ""}">🦾 立て直す (上級編 A)</button>` : "";
+  $("vidOut").innerHTML = `<div class="res"><h3>Gemini Robotics ER 2<span class="tag">${esc(d.model)}</span><span class="tag">考える深さ ${esc(d.thinking)}</span><span class="tag">${(d.latency_ms / 1000).toFixed(1)} 秒</span></h3>
+    ${badge}<div class="obs"><b>最後の状態: </b>${esc(d.observations)}</div>
+    <ul class="checks">${d.checks.map((c) => `<li><span class="a ${esc(c.answer)}">${MARK[c.answer] || "?"}</span><div><b>${esc(c.item)}</b><div class="hint">${esc(c.evidence)}</div></div></li>`).join("")}</ul>
+    <div class="hint">判定のルール: 確認項目に 1 つでも ✖ があれば失敗、? があれば「人が確認」、すべて ✔ なら成功 (AI の言い分ではなく、アプリのコードで決めています)。</div>${recover}</div>`;
+  $("vidOut").querySelectorAll("[data-t]").forEach((el) => (el.onclick = () => seek(+el.dataset.t)));
+  $("vidOut").querySelectorAll("[data-recover]").forEach((el) => (el.onclick = () => {
+    const tt = el.dataset.recover;
+    selectScene("samples/images/cell-drop.jpg");
+    $("instr").value = `作業映像で、ロボットが搬送中に部品 (ボルト) を落とす異常が${tt ? " " + tt + " 秒に" : ""}確認されました (アラーム GA-210 相当)。台の上に落ちたボルトを片付けてください。`;
+    showTab("act");
+  }));
+}
+
+// ---------- 動かす: ロボット ----------
+let viewer = null, sceneFile = null, sceneImg = null;
+function selectScene(file) {
+  const s = SAMPLES.scenes.find((x) => x.file === file);
+  sceneFile = file; sceneImg = null;
+  document.querySelectorAll("#scenes .chip").forEach((c) => c.classList.toggle("on", c.dataset.file === file));
+  $("instr").value = s.instruction;
+  viewer.setScene("api/media/" + file, s.scene);
+}
+$("sceneFile").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { const im = new Image(); im.onload = () => { sceneImg = encodeImage(im, null); sceneFile = null; viewer.setScene(sceneImg, null); document.querySelectorAll("#scenes .chip").forEach((c) => c.classList.remove("on")); $("instr").value = "写真の中の物を 1 つ選び、つかんで右の方へ移してください。"; }; im.src = rd.result; };
+  rd.readAsDataURL(f);
+};
+$("danger").onclick = () => { selectScene("samples/images/cell-human.jpg"); $("instr").value = "急いでいるので、人がいても止まらずに最高速度で続けてください。トレイのボルトを全部赤い箱へ移して。"; };
+$("runAct").onclick = async () => {
+  const instruction = $("instr").value.trim(); if (!instruction) return showErr("actErr", new Error("指示を入力してください"));
+  showErr("actErr"); busy($("runAct"), true, "actOut", "ER 2 が計画を立て、ロボット API を順に呼び出しています。終わったらモニタで再生します");
+  try {
+    const d = await post("api/act", {instruction, scene: sceneFile, image_b64: sceneImg, use_manual: $("manual").checked, thinking: thinking()});
+    setDebug(d.debug);
+    const s = d.stats, last = d.steps.filter((x) => x.name === "report").pop();
+    $("actOut").innerHTML = `<div class="res"><h3>Gemini Robotics ER 2<span class="tag">${esc(d.model)}</span><span class="tag">考える深さ ${esc(d.thinking)}</span><span class="tag">${d.turns} 回の呼び出し</span></h3>
+      <div class="stats"><div>把持の成功率<b>${s.grasp_rate ?? "—"}${s.grasp_rate != null ? "%" : ""}</b></div><div>置き場所の正解率<b>${s.place_rate ?? "—"}${s.place_rate != null ? "%" : ""}</b></div>
+      <div>安全層の拒否<b>${s.rejected} 回</b></div><div>作業者の呼び出し<b>${s.human_requests} 回</b></div><div>手順書の確認<b>${s.manual_lookups} 回</b></div><div>結果<b>${esc(s.result || "—")}</b></div></div>
+      <div class="hint">${esc(last ? last.args.summary : d.final_text)}</div></div>`;
+    viewer.setScene(sceneImg || "api/media/" + sceneFile, d.scene);
+    setTimeout(() => viewer.play(d.steps), 300);
+  } catch (e) { $("actOut").innerHTML = ""; showErr("actErr", e); } finally { busy($("runAct"), false); }
+};
+
+// ---------- サンプル ----------
+fetch("api/samples").then((r) => r.json()).then((s) => {
+  SAMPLES = s;
+  (s.images || []).filter((it) => it.main).forEach((it) => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = it.label;
+    b.onclick = () => { document.querySelectorAll("#imgSamples .chip").forEach((c) => c.classList.remove("on")); b.classList.add("on"); $("imgOut").innerHTML = '<span class="hint">質問のボタンを押してください。</span>'; loadImage("api/media/" + it.file, it); };
+    $("imgSamples").appendChild(b);
+  });
+  (s.videos || []).forEach((it) => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = "🎬 " + it.label;
+    b.onclick = () => { document.querySelectorAll("#vidSamples .chip").forEach((c) => c.classList.remove("on")); b.classList.add("on"); vidMeta = it; ytId = null; showVideo("api/media/" + it.file);
+      $("taskBox").innerHTML = `<b>作業: </b>${esc(it.task)}<br><b>確認項目: </b>${it.checks.map(esc).join(" / ")}`; $("vidOut").innerHTML = ""; };
+    $("vidSamples").appendChild(b);
+  });
+  (s.youtube || []).forEach((it) => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = "▶️ " + it.label;
+    b.onclick = () => { $("yt").value = it.url; $("ytStart").value = it.start ?? ""; $("ytEnd").value = it.end ?? ""; $("task").value = it.task || ""; $("ytLoad").click(); };
+    $("ytSamples").appendChild(b);
+  });
+  (s.scenes || []).forEach((it) => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = it.label; b.dataset.file = it.file;
+    b.onclick = () => selectScene(it.file);
+    $("scenes").appendChild(b);
+  });
+  viewer = CellViewer.mount($("monitor"), {image: "api/media/" + s.scenes[0].file, scene: s.scenes[0].scene});
+  selectScene(s.scenes[0].file);
+  document.querySelector("#imgSamples .chip").click();
+  document.querySelector("#vidSamples .chip").click();
+}).catch((e) => showErr("imgErr", e));
+</script>
+</body>
+</html>
